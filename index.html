@@ -2,34 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Christmas Weekend Bingo (Synced)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Christmas Weekend Bingo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #14221c;
-      --bg-soft: #1d3128;
-      --card: #fffaf2;
-      --card-edge: #e5d7be;
-      --ink: #222622;
-      --muted: #5f6960;
-      --crimson: #b8292f;
-      --crimson-dark: #8c1c22;
-      --pine: #1f5c3d;
-      --gold: #d4a038;
-      --gold-soft: #fff2cc;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      --bg-top: #1f3c2f;
+      --bg-bottom: #0f2019;
+      --card: #fdf8ee;
+      --card-inner: #f5ebd7;
+      --border-gold: #c99a3b;
+      --ink: #24211c;
+      --muted: #6c6457;
+      --crimson: #a82027;
+      --crimson-soft: rgba(168, 32, 39, 0.14);
+      --crimson-deep: #7a1419;
+      --pine: #1b4d36;
+      --gold-soft: #fff0c2;
+      --shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #244234 0%, var(--bg) 62%);
-      color: #f8f4eb;
-      min-height: 100vh;
-      padding: 18px 14px 48px;
+      padding: 0;
+      max-width: 100%;
       overflow-x: hidden;
+    }
+
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-bottom) 70%);
+      color: #f8f2e4;
+      min-height: 100vh;
+      padding: 16px 10px 44px;
     }
 
     .snow {
@@ -42,39 +51,42 @@
 
     .flake {
       position: absolute;
-      top: -12px;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 14px;
+      top: -14px;
+      color: rgba(255, 250, 238, 0.65);
       animation: fall linear infinite;
     }
 
     @keyframes fall {
-      to { transform: translateY(108vh) translateX(28px); }
+      to { transform: translateY(108vh) translateX(24px); }
     }
 
     .app {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1060px;
       margin: 0 auto;
     }
 
     header {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     h1 {
+      font-family: "Playfair Display", Georgia, serif;
       margin: 0;
-      font-size: clamp(1.6rem, 4vw, 2.5rem);
-      letter-spacing: 0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #fff6e3;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
     }
 
     .subtitle {
-      margin: 6px 0 0;
-      color: #d7e5dc;
-      font-size: 0.95rem;
+      margin: 4px 0 0;
+      color: #cfe0d5;
+      font-size: 0.88rem;
     }
 
     .sync-bar {
@@ -82,19 +94,20 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       margin-top: 12px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
     }
 
     .dot {
@@ -102,32 +115,57 @@
       height: 8px;
       border-radius: 50%;
       background: #94a3b8;
+      flex-shrink: 0;
     }
     .dot.ok { background: #34d399; }
     .dot.sync { background: #fbbf24; }
     .dot.err { background: #f87171; }
+
+    .room-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 4px 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .room-input {
+      width: 102px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: #fff6e3;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .room-input:focus { outline: none; background: rgba(255, 255, 255, 0.08); }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin: 14px 0 18px;
+      margin: 12px 0 16px;
     }
 
     .seg {
       display: inline-flex;
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.3);
       padding: 3px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     button {
+      font-family: inherit;
       border: 0;
-      border-radius: 9px;
-      padding: 8px 13px;
-      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       color: #fff;
@@ -137,20 +175,23 @@
 
     button:hover { opacity: 0.92; }
     button:active { transform: scale(0.97); }
-    button.ghost { background: transparent; color: #e5efe9; }
+    button.ghost { background: transparent; color: #e7efe9; }
     button.active { background: var(--crimson); color: #fff; }
-    button.warn { background: #7f2a2e; }
-    button.gold { background: #a8791c; }
+    button.warn { background: #74262b; }
+    button.gold { background: #a87c24; }
+    button.mini { padding: 4px 9px; font-size: 0.76rem; border-radius: 999px; background: rgba(255,255,255,0.14); }
 
     .banner {
       display: none;
-      margin: 0 auto 18px;
-      max-width: 760px;
-      padding: 12px 18px;
+      margin: 0 auto 14px;
+      max-width: 720px;
+      padding: 11px 16px;
       border-radius: 12px;
-      background: linear-gradient(90deg, var(--crimson), #9d2026);
-      border: 2px solid var(--gold);
+      background: linear-gradient(90deg, var(--crimson), #8e1b21);
+      border: 2px solid var(--border-gold);
       text-align: center;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.05rem;
       font-weight: 700;
       box-shadow: var(--shadow);
     }
@@ -158,136 +199,152 @@
 
     .toast {
       display: none;
-      margin: 0 auto 14px;
-      max-width: 760px;
-      padding: 9px 14px;
+      margin: 0 auto 12px;
+      max-width: 720px;
+      padding: 8px 12px;
       border-radius: 10px;
       background: #451a1d;
       border: 1px solid #f87171;
       color: #fecaca;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       text-align: center;
     }
     .toast.show { display: block; }
 
     .boards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+      width: 100%;
     }
 
     .boards.single {
-      grid-template-columns: minmax(300px, 560px);
+      grid-template-columns: minmax(0, 520px);
       justify-content: center;
     }
 
     .card {
+      width: 100%;
+      max-width: 100%;
       background: var(--card);
       color: var(--ink);
       border-radius: 18px;
-      padding: 16px;
-      border: 3px solid var(--card-edge);
-      box-shadow: var(--shadow);
+      padding: 12px;
+      border: 2px solid var(--border-gold);
+      box-shadow: var(--shadow), inset 0 0 0 4px var(--card-inner);
     }
 
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin: 2px 2px 10px;
     }
 
     .player-btn {
-      background: #f4ece0;
-      color: var(--crimson-dark);
-      border: 1px dashed #c8b698;
-      padding: 6px 11px;
-      font-size: 0.95rem;
-      text-align: left;
+      background: var(--card-inner);
+      color: var(--crimson-deep);
+      border: 1px solid #d9c7a7;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 8px;
     }
 
     .score {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
     .bingo-word {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
       margin-bottom: 6px;
       text-align: center;
-      font-weight: 900;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.1rem, 4.2vw, 1.45rem);
+      font-weight: 800;
       color: var(--crimson);
-      letter-spacing: 0.08em;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
     }
 
     .cell {
       position: relative;
-      aspect-ratio: 1 / 1.04;
-      border-radius: 11px;
-      border: 1.5px solid #dfd1b8;
-      background: #fffdf9;
+      min-width: 0;
+      width: 100%;
+      aspect-ratio: 1 / 1.12;
+      border-radius: 10px;
+      border: 1.5px solid #dfd0b4;
+      background: #fffdf8;
       color: var(--ink);
-      padding: 6px 5px;
-      font-size: clamp(0.63rem, 1.3vw, 0.8rem);
-      line-height: 1.18;
+      padding: 4px 3px;
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: clamp(0.56rem, 2.35vw, 0.76rem);
+      line-height: 1.15;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      overflow: hidden;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      hyphens: auto;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .cell.free {
-      background: linear-gradient(145deg, #fdf3d7, #f4dfb0);
-      border-color: var(--gold);
-      color: #6b4708;
+      background: linear-gradient(145deg, #fdf2cf, #f1d99f);
+      border-color: var(--border-gold);
+      color: #6b4506;
+      font-family: "Playfair Display", Georgia, serif;
       font-weight: 800;
+      font-size: clamp(0.58rem, 2.3vw, 0.76rem);
     }
 
-    .cell.marked {
-      background: #fce8e9;
+    .cell.marked:not(.free) {
+      background: #f9e6e6;
       border-color: var(--crimson);
-      color: var(--crimson-dark);
-      text-decoration: line-through;
+      color: var(--crimson-deep);
     }
 
-    .cell.marked::after {
+    .cell.marked:not(.free)::before {
+      content: "";
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      border: 2.5px solid var(--crimson-soft);
+      background: var(--crimson-soft);
+      pointer-events: none;
+    }
+
+    .cell.marked:not(.free)::after {
       content: "✓";
       position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 0.72rem;
-      font-weight: 900;
+      top: 2px;
+      right: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
       color: var(--crimson);
-      text-decoration: none;
     }
 
     .cell.win {
-      background: var(--gold-soft);
-      box-shadow: inset 0 0 0 2px var(--gold), 0 0 12px rgba(212, 160, 56, 0.55);
-    }
-
-    .room-input {
-      width: 130px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(0, 0, 0, 0.28);
-      color: #fff;
-      font-size: 0.85rem;
+      background: var(--gold-soft) !important;
+      border-color: var(--border-gold) !important;
+      box-shadow: inset 0 0 0 2px var(--border-gold), 0 0 10px rgba(201, 154, 59, 0.5);
     }
 
     .confetti {
@@ -301,8 +358,8 @@
     .piece {
       position: absolute;
       top: -16px;
-      width: 10px;
-      height: 16px;
+      width: 9px;
+      height: 15px;
       border-radius: 2px;
       animation: confetti 2.4s ease-out forwards;
     }
@@ -313,6 +370,13 @@
         opacity: 0;
       }
     }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 8px 40px; }
+      .card { padding: 10px; border-radius: 15px; }
+      .grid, .bingo-word { gap: 4px; }
+      .cell { border-radius: 8px; padding: 3px 2px; }
+    }
   </style>
 </head>
 <body>
@@ -322,27 +386,27 @@
   <div class="app">
     <header>
       <h1>🎄 Christmas Weekend Bingo</h1>
-      <p class="subtitle">Shared live board across both phones via Firebase Realtime Database</p>
+      <p class="subtitle">Live synced across both phones</p>
       <div class="sync-bar">
         <span class="pill">
           <span class="dot" id="syncDot"></span>
           <span id="syncText">Connecting…</span>
         </span>
-        <label class="pill">
-          Room:
+        <span class="room-wrap">
+          <span style="color:#cfe0d5;">Room</span>
           <input class="room-input" id="roomInput" value="xmas-2026" aria-label="Room ID" />
-        </label>
-        <button class="ghost" id="joinRoomBtn" style="padding:5px 10px;font-size:0.82rem;">Switch Room</button>
+          <button class="mini" id="joinRoomBtn">Go</button>
+        </span>
       </div>
     </header>
 
     <div class="controls">
       <div class="seg" role="group" aria-label="Card view">
-        <button class="ghost active" data-view="both">Both Side-by-Side</button>
+        <button class="ghost active" data-view="both">Both</button>
         <button class="ghost" data-view="c1">Card 1</button>
         <button class="ghost" data-view="c2">Card 2</button>
       </div>
-      <button class="gold" id="shuffleBtn">Shuffle New Cards</button>
+      <button class="gold" id="shuffleBtn">Shuffle</button>
       <button class="warn" id="resetMarksBtn">Reset Marks</button>
       <button class="ghost" id="snowBtn">Snow: On</button>
     </div>
@@ -357,7 +421,7 @@
     const FIREBASE_DB_URL = "https://xmas-bingo-sync-default-rtdb.firebaseio.com";
     const POLL_MS = 3500;
     const CLIENT_ID = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
-    const FREE_LABEL = "FREE SPACE 🎄";
+    const FREE_LABEL = "FREE SPACE";
 
     const ITEMS = [
       "Christmas vacay trivia",
@@ -397,7 +461,7 @@
 
     let state = {
       cards: { c1: [], c2: [] },
-      names: { c1: "Card 1 (Grant)", c2: "Card 2 (Cheyenne)" },
+      names: { c1: "Grant", c2: "Cheyenne" },
       marks: { "c1-12": true, "c2-12": true },
       updatedAt: 0,
       updatedBy: ""
@@ -437,7 +501,7 @@
     function createFreshRoomState() {
       return {
         cards: { c1: shuffleItems(), c2: shuffleItems() },
-        names: { c1: "Card 1 (Grant)", c2: "Card 2 (Cheyenne)" },
+        names: { c1: "Grant", c2: "Cheyenne" },
         marks: { "c1-12": true, "c2-12": true },
         updatedAt: Date.now(),
         updatedBy: CLIENT_ID
@@ -464,7 +528,7 @@
         showToast("");
       } catch (err) {
         setSyncStatus("err", "Offline / retry failed");
-        showToast(`Couldn't sync change (${err.message}). Check Firebase Realtime Database rules or connection.`);
+        showToast(`Couldn't sync change (${err.message}). Check Firebase rules or connection.`);
       } finally {
         inFlightWrite = false;
       }
@@ -527,7 +591,7 @@
 
     function launchConfetti() {
       const wrap = document.getElementById("confetti");
-      const colors = ["#d4a038", "#b8292f", "#2f855a", "#fffaf2", "#f6ad55"];
+      const colors = ["#c99a3b", "#a82027", "#1f5c3d", "#fff6e3", "#e6b450"];
       for (let i = 0; i < 65; i++) {
         const piece = document.createElement("div");
         piece.className = "piece";
@@ -601,10 +665,10 @@
           cell.className = [
             "cell",
             isFree ? "free" : "",
-            isMarked ? "marked" : "",
+            !isFree && isMarked ? "marked" : "",
             winSet.has(i) ? "win" : ""
           ].filter(Boolean).join(" ");
-          cell.textContent = items[i] || "";
+          cell.innerHTML = isFree ? "FREE<br>★" : (items[i] || "");
 
           if (!isFree) {
             cell.onclick = async () => {
@@ -665,7 +729,7 @@
           }
         } catch (err) {
           setSyncStatus("err", "Sync error");
-          showToast(`Sync error (${err.message}). Verify your Firebase Realtime Database rules allow read/write.`);
+          showToast(`Sync error (${err.message}). Verify Firebase Realtime Database rules.`);
         } finally {
           busy = false;
         }
@@ -682,7 +746,6 @@
       };
     }
 
-    // Controls
     document.querySelectorAll("[data-view]").forEach((btn) => {
       btn.onclick = () => {
         viewMode = btn.dataset.view;
@@ -720,14 +783,14 @@
     };
 
     const snowWrap = document.getElementById("snow");
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 20; i++) {
       const flake = document.createElement("div");
       flake.className = "flake";
       flake.textContent = "❄";
       flake.style.left = `${Math.random() * 100}%`;
-      flake.style.animationDuration = `${7 + Math.random() * 8}s`;
+      flake.style.fontSize = `${10 + Math.random() * 8}px`;
+      flake.style.animationDuration = `${8 + Math.random() * 8}s`;
       flake.style.animationDelay = `${Math.random() * -12}s`;
-      flake.style.opacity = String(0.35 + Math.random() * 0.55);
       snowWrap.appendChild(flake);
     }
 
