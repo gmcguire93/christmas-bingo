@@ -3,253 +3,363 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Christmas Weekend Bingo</title>
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Google Fonts: Playfair Display & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            pine: {
-              950: '#0a1f18',
-              900: '#0f2b22',
-              800: '#163c30',
-              700: '#1f5040',
-            },
-            cranberry: {
-              500: '#c03246',
-              600: '#a62639',
-              700: '#881d2d',
-            },
-            gold: {
-              300: '#f0d68a',
-              400: '#e0b85a',
-              500: '#c99a3b',
-              600: '#a87c28',
-            },
-            cream: {
-              50: '#fdfbf7',
-              100: '#faf6ee',
-              200: '#f2eadb',
-              300: '#e5d8c0',
-            }
-          },
-          fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['"Inter"', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
+  <title>Christmas Weekend Bingo (Synced)</title>
   <style>
-    /* Base cozy background */
+    :root {
+      --bg: #14221c;
+      --bg-soft: #1d3128;
+      --card: #fffaf2;
+      --card-edge: #e5d7be;
+      --ink: #222622;
+      --muted: #5f6960;
+      --crimson: #b8292f;
+      --crimson-dark: #8c1c22;
+      --pine: #1f5c3d;
+      --gold: #d4a038;
+      --gold-soft: #fff2cc;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background:
-        radial-gradient(circle at 20% 0%, rgba(201, 154, 59, 0.14), transparent 45%),
-        radial-gradient(circle at 80% 10%, rgba(166, 38, 57, 0.16), transparent 42%),
-        linear-gradient(165deg, #0a1f18 0%, #0f2b22 45%, #13362a 100%);
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #244234 0%, var(--bg) 62%);
+      color: #f8f4eb;
       min-height: 100vh;
+      padding: 18px 14px 48px;
       overflow-x: hidden;
     }
 
-    /* Subtle paper texture on parchment cards */
-    .parchment-card {
-      background: linear-gradient(180deg, #fdfbf7 0%, #faf6ee 60%, #f5eee0 100%);
-      box-shadow:
-        0 20px 45px -15px rgba(0, 0, 0, 0.55),
-        0 0 0 1px rgba(201, 154, 59, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    .snow {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
     }
 
-    /* Individual Bingo square styling */
-    .bingo-cell {
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      -webkit-tap-highlight-color: transparent;
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(108vh) translateX(28px); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: #d7e5dc;
+      font-size: 0.95rem;
+    }
+
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot.ok { background: #34d399; }
+    .dot.sync { background: #fbbf24; }
+    .dot.err { background: #f87171; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 14px 0 18px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--pine);
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.97); }
+    button.ghost { background: transparent; color: #e5efe9; }
+    button.active { background: var(--crimson); color: #fff; }
+    button.warn { background: #7f2a2e; }
+    button.gold { background: #a8791c; }
+
+    .banner {
+      display: none;
+      margin: 0 auto 18px;
+      max-width: 760px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--crimson), #9d2026);
+      border: 2px solid var(--gold);
+      text-align: center;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .banner.show { display: block; }
+
+    .toast {
+      display: none;
+      margin: 0 auto 14px;
+      max-width: 760px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #451a1d;
+      border: 1px solid #f87171;
+      color: #fecaca;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    .boards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .boards.single {
+      grid-template-columns: minmax(300px, 560px);
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 16px;
+      border: 3px solid var(--card-edge);
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .player-btn {
+      background: #f4ece0;
+      color: var(--crimson-dark);
+      border: 1px dashed #c8b698;
+      padding: 6px 11px;
+      font-size: 0.95rem;
+      text-align: left;
+    }
+
+    .score {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .bingo-word {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-weight: 900;
+      color: var(--crimson);
+      letter-spacing: 0.08em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1.04;
+      border-radius: 11px;
+      border: 1.5px solid #dfd1b8;
+      background: #fffdf9;
+      color: var(--ink);
+      padding: 6px 5px;
+      font-size: clamp(0.63rem, 1.3vw, 0.8rem);
+      line-height: 1.18;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       user-select: none;
     }
 
-    .bingo-cell:active {
-      transform: scale(0.95);
+    .cell.free {
+      background: linear-gradient(145deg, #fdf3d7, #f4dfb0);
+      border-color: var(--gold);
+      color: #6b4708;
+      font-weight: 800;
     }
 
-    /* Daubed / marked square stamp look */
-    .bingo-cell.marked {
-      background: radial-gradient(circle at center, rgba(166, 38, 57, 0.16) 0%, rgba(166, 38, 57, 0.08) 100%);
-      border-color: #a62639;
+    .cell.marked {
+      background: #fce8e9;
+      border-color: var(--crimson);
+      color: var(--crimson-dark);
+      text-decoration: line-through;
     }
 
-    .daub-stamp {
+    .cell.marked::after {
+      content: "✓";
       position: absolute;
-      inset: 6%;
-      border-radius: 9999px;
-      border: 2.5px dashed rgba(166, 38, 57, 0.42);
-      background: radial-gradient(circle, rgba(166, 38, 57, 0.18) 0%, rgba(166, 38, 57, 0.05) 70%, transparent 100%);
+      top: 4px;
+      right: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--crimson);
+      text-decoration: none;
+    }
+
+    .cell.win {
+      background: var(--gold-soft);
+      box-shadow: inset 0 0 0 2px var(--gold), 0 0 12px rgba(212, 160, 56, 0.55);
+    }
+
+    .room-input {
+      width: 130px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+
+    .confetti {
       pointer-events: none;
-      animation: stampPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-
-    @keyframes stampPop {
-      0% { transform: scale(1.35) rotate(-12deg); opacity: 0; }
-      70% { transform: scale(0.94) rotate(2deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    /* Winning cell golden highlight */
-    .bingo-cell.winning-cell {
-      background: linear-gradient(135deg, rgba(224, 184, 90, 0.36) 0%, rgba(166, 38, 57, 0.22) 100%) !important;
-      border-color: #c99a3b !important;
-      box-shadow: 0 0 0 2px rgba(201, 154, 59, 0.55), inset 0 0 12px rgba(240, 214, 138, 0.45);
-      animation: goldPulse 1.8s ease-in-out infinite;
-    }
-
-    @keyframes goldPulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(201, 154, 59, 0.45), inset 0 0 10px rgba(240, 214, 138, 0.3); }
-      50% { box-shadow: 0 0 0 3px rgba(224, 184, 90, 0.85), inset 0 0 16px rgba(240, 214, 138, 0.6); }
-    }
-
-    /* Falling snow canvas */
-    #snow-canvas, #confetti-canvas {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
     }
-    #snow-canvas { z-index: 1; }
-    #confetti-canvas { z-index: 60; }
 
-    /* Celebratory Banner animation */
-    @keyframes bannerDrop {
-      0% { transform: translateY(-20px) scale(0.95); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+    .piece {
+      position: absolute;
+      top: -16px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      animation: confetti 2.4s ease-out forwards;
     }
-    .animate-banner {
-      animation: bannerDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+    @keyframes confetti {
+      to {
+        transform: translateY(105vh) rotate(680deg);
+        opacity: 0;
+      }
     }
   </style>
 </head>
-<body class="font-sans text-cream-100 antialiased selection:bg-gold-500/30">
+<body>
+  <div class="snow" id="snow"></div>
+  <div class="confetti" id="confetti"></div>
 
-  <!-- Gentle Falling Snow Layer -->
-  <canvas id="snow-canvas"></canvas>
-  <!-- Confetti Layer -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Main App Wrapper -->
-  <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
-
-    <!-- Header -->
-    <header class="text-center mb-6 sm:mb-8">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pine-800/80 border border-gold-500/40 text-gold-300 text-xs font-semibold tracking-wider uppercase mb-3 shadow-md">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 8.3l6.1-.7L12 2z"/>
-        </svg>
-        Holiday Family Edition
+  <div class="app">
+    <header>
+      <h1>🎄 Christmas Weekend Bingo</h1>
+      <p class="subtitle">Shared live board across both phones via Firebase Realtime Database</p>
+      <div class="sync-bar">
+        <span class="pill">
+          <span class="dot" id="syncDot"></span>
+          <span id="syncText">Connecting…</span>
+        </span>
+        <label class="pill">
+          Room:
+          <input class="room-input" id="roomInput" value="xmas-2026" aria-label="Room ID" />
+        </label>
+        <button class="ghost" id="joinRoomBtn" style="padding:5px 10px;font-size:0.82rem;">Switch Room</button>
       </div>
-      <h1 class="font-serif text-3xl sm:text-5xl font-extrabold tracking-tight text-cream-50 drop-shadow">
-        Christmas Weekend <span class="text-gold-400 italic">Bingo</span>
-      </h1>
-      <p class="mt-2 text-sm sm:text-base text-cream-200/85 max-w-xl mx-auto">
-        Tap a square as it happens! Both cards save automatically so you can play all weekend long.
-      </p>
     </header>
 
-    <!-- Controls Bar -->
-    <div class="bg-pine-800/75 backdrop-blur-md border border-gold-500/25 rounded-2xl p-3 sm:p-4 mb-6 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-3">
-      <!-- View Toggle -->
-      <div class="flex items-center bg-pine-950/70 p-1 rounded-xl border border-gold-500/20 w-full sm:w-auto justify-center" role="tablist" aria-label="Card View Toggle">
-        <button id="view-card1" onclick="setView('card1')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
-          Card 1
-        </button>
-        <button id="view-card2" onclick="setView('card2')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
-          Card 2
-        </button>
-        <button id="view-both" onclick="setView('both')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
-          Both Side-by-Side
-        </button>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Card view">
+        <button class="ghost active" data-view="both">Both Side-by-Side</button>
+        <button class="ghost" data-view="c1">Card 1</button>
+        <button class="ghost" data-view="c2">Card 2</button>
       </div>
-
-      <!-- Action Buttons -->
-      <div class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto">
-        <button id="snow-toggle" onclick="toggleSnow()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-pine-900/90 hover:bg-pine-700 border border-gold-500/30 text-cream-100 transition-colors flex items-center gap-1.5">
-          <span>❄️</span>
-          <span id="snow-label">Snow: On</span>
-        </button>
-        <button onclick="openModal('reset')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-pine-900/90 hover:bg-cranberry-700/80 border border-gold-500/30 text-cream-100 transition-colors flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          Reset Marks
-        </button>
-        <button onclick="openModal('shuffle')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-b from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-pine-950 shadow-md transition-all flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
-          </svg>
-          Shuffle Cards
-        </button>
-      </div>
+      <button class="gold" id="shuffleBtn">Shuffle New Cards</button>
+      <button class="warn" id="resetMarksBtn">Reset Marks</button>
+      <button class="ghost" id="snowBtn">Snow: On</button>
     </div>
 
-    <!-- Bingo Celebration Banner -->
-    <div id="bingo-banner" class="hidden mb-6 animate-banner">
-      <div class="rounded-2xl bg-gradient-to-r from-cranberry-700 via-cranberry-600 to-cranberry-700 border-2 border-gold-400 p-4 sm:p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-full bg-gold-400 text-pine-950 flex items-center justify-center text-2xl shadow-inner shrink-0">
-            🎉
-          </div>
-          <div>
-            <p class="font-serif text-xl sm:text-2xl font-bold text-gold-300 tracking-wide">
-              BINGO!
-            </p>
-            <p id="bingo-banner-text" class="text-sm sm:text-base text-cream-50 font-medium">
-              Someone just got a Christmas Bingo!
-            </p>
-          </div>
-        </div>
-        <button onclick="dismissBanner()" class="px-4 py-2 rounded-xl bg-pine-950/40 hover:bg-pine-950/60 border border-gold-300/40 text-cream-50 text-xs font-semibold transition-colors">
-          Dismiss
-        </button>
-      </div>
-    </div>
+    <div class="banner" id="bingoBanner"></div>
+    <div class="toast" id="toast"></div>
 
-    <!-- Cards Container -->
-    <main id="cards-grid" class="grid grid-cols-1 gap-6 lg:gap-8 items-start">
-      <!-- Cards are rendered dynamically via JavaScript -->
-    </main>
-
-    <!-- Footer -->
-    <footer class="mt-10 text-center text-xs text-cream-200/60 pb-6">
-      <p>Made for a cozy Christmas weekend together • Progress saves automatically in your browser</p>
-    </footer>
-  </div>
-
-  <!-- Custom Confirmation Modal (never uses alert/confirm) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-    <div class="bg-cream-100 text-pine-950 rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-gold-500/70 transform transition-all">
-      <h3 id="modal-title" class="font-serif text-2xl font-bold text-pine-900 mb-2">Confirm Action</h3>
-      <p id="modal-message" class="text-sm text-pine-900/80 mb-6 leading-relaxed"></p>
-      <div class="flex items-center justify-end gap-3">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cream-200 hover:bg-cream-300 text-pine-900 transition-colors">
-          Cancel
-        </button>
-        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-cranberry-600 hover:bg-cranberry-700 text-white shadow-md transition-colors">
-          Confirm
-        </button>
-      </div>
-    </div>
+    <main class="boards" id="boards"></main>
   </div>
 
   <script>
-    // Exact 24 items (wording preserved verbatim)
-    const BINGO_ITEMS = [
+    const FIREBASE_DB_URL = "https://xmas-bingo-sync-default-rtdb.firebaseio.com";
+    const POLL_MS = 3500;
+    const CLIENT_ID = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
+    const FREE_LABEL = "FREE SPACE 🎄";
+
+    const ITEMS = [
       "Christmas vacay trivia",
       "Danny pulls Noelle’s hair",
       "Andy wins blitz",
@@ -276,515 +386,359 @@
       "Train plays with all his presents"
     ];
 
-    const BINGO_LETTERS = ["B", "I", "N", "G", "O"];
-    const STORAGE_KEY = "christmas_weekend_bingo_v1";
-    const FREE_INDEX = 12; // Center of 5x5 grid (row 2, col 2)
-
-    // Precompute all 12 winning lines (5 rows, 5 cols, 2 diagonals)
-    const WINNING_LINES = [
-      // Rows
-      [0, 1, 2, 3, 4],
-      [5, 6, 7, 8, 9],
-      [10, 11, 12, 13, 14],
-      [15, 16, 17, 18, 19],
-      [20, 21, 22, 23, 24],
-      // Columns
-      [0, 5, 10, 15, 20],
-      [1, 6, 11, 16, 21],
-      [2, 7, 12, 17, 22],
-      [3, 8, 13, 18, 23],
-      [4, 9, 14, 19, 24],
-      // Diagonals
-      [0, 6, 12, 18, 24],
-      [4, 8, 12, 16, 20]
+    const WIN_LINES = [
+      [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],
+      [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],
+      [0,6,12,18,24],[4,8,12,16,20]
     ];
 
-    // Fisher-Yates shuffle
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
+    let roomId = new URLSearchParams(location.search).get("room") || "xmas-2026";
+    document.getElementById("roomInput").value = roomId;
+
+    let state = {
+      cards: { c1: [], c2: [] },
+      names: { c1: "Card 1 (Grant)", c2: "Card 2 (Cheyenne)" },
+      marks: { "c1-12": true, "c2-12": true },
+      updatedAt: 0,
+      updatedBy: ""
+    };
+
+    let viewMode = "both";
+    let snowOn = true;
+    let lastBingoCount = 0;
+    let stopSync = null;
+    let inFlightWrite = false;
+    const pendingQueue = [];
+
+    const roomUrl = (path = "") =>
+      `${FIREBASE_DB_URL}/bingo/${encodeURIComponent(roomId)}${path}.json`;
+
+    function setSyncStatus(kind, text) {
+      document.getElementById("syncDot").className = `dot ${kind}`;
+      document.getElementById("syncText").textContent = text;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
+    function shuffleItems() {
+      const arr = [...ITEMS];
+      for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-      return copy;
+      arr.splice(12, 0, FREE_LABEL);
+      return arr;
     }
 
-    // Build a 25-cell board with FREE SPACE at center
-    function createShuffledBoard() {
-      const shuffled = shuffleArray(BINGO_ITEMS);
-      const board = [];
-      let itemIdx = 0;
-      for (let i = 0; i < 25; i++) {
-        if (i === FREE_INDEX) {
-          board.push("FREE SPACE");
-        } else {
-          board.push(shuffled[itemIdx++]);
-        }
-      }
-      return board;
-    }
-
-    // Generate two guaranteed-different boards
-    function createTwoDistinctBoards() {
-      const board1 = createShuffledBoard();
-      let board2 = createShuffledBoard();
-      let guard = 0;
-      while (board1.join("|") === board2.join("|") && guard < 10) {
-        board2 = createShuffledBoard();
-        guard++;
-      }
-      return [board1, board2];
-    }
-
-    // Default initial state
-    function createDefaultState() {
-      const [b1, b2] = createTwoDistinctBoards();
+    function createFreshRoomState() {
       return {
-        view: window.innerWidth >= 1024 ? "both" : "card1",
-        snowEnabled: true,
-        cards: {
-          card1: {
-            name: "Player 1",
-            board: b1,
-            marked: [FREE_INDEX]
-          },
-          card2: {
-            name: "Player 2",
-            board: b2,
-            marked: [FREE_INDEX]
-          }
-        }
+        cards: { c1: shuffleItems(), c2: shuffleItems() },
+        names: { c1: "Card 1 (Grant)", c2: "Card 2 (Cheyenne)" },
+        marks: { "c1-12": true, "c2-12": true },
+        updatedAt: Date.now(),
+        updatedBy: CLIENT_ID
       };
     }
 
-    // Load or initialize state
-    let state = loadState();
-    let pendingModalAction = null;
+    async function loadRemoteState() {
+      const res = await fetch(roomUrl(), { cache: "no-store" });
+      if (!res.ok) throw new Error(`GET ${res.status}`);
+      return await res.json();
+    }
 
-    function loadState() {
+    async function enqueueWrite(fn) {
+      pendingQueue.push(fn);
+      if (inFlightWrite) return;
+      inFlightWrite = true;
+      setSyncStatus("sync", "Saving…");
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.cards || !parsed.cards.card1 || !parsed.cards.card2) {
-          return createDefaultState();
+        while (pendingQueue.length) {
+          const next = pendingQueue.shift();
+          await next();
         }
-        // Ensure FREE_INDEX stays marked
-        if (!parsed.cards.card1.marked.includes(FREE_INDEX)) parsed.cards.card1.marked.push(FREE_INDEX);
-        if (!parsed.cards.card2.marked.includes(FREE_INDEX)) parsed.cards.card2.marked.push(FREE_INDEX);
-        return parsed;
-      } catch (e) {
-        return createDefaultState();
+        setSyncStatus("ok", `Synced · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+        showToast("");
+      } catch (err) {
+        setSyncStatus("err", "Offline / retry failed");
+        showToast(`Couldn't sync change (${err.message}). Check Firebase Realtime Database rules or connection.`);
+      } finally {
+        inFlightWrite = false;
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore storage quota errors
-      }
-    }
-
-    // Detect winning lines and winning cell indices for a card
-    function getBingoInfo(markedIndices) {
-      const markedSet = new Set(markedIndices);
-      const winningLines = [];
-      const winningCells = new Set();
-
-      for (const line of WINNING_LINES) {
-        if (line.every(idx => markedSet.has(idx))) {
-          winningLines.push(line);
-          line.forEach(idx => winningCells.add(idx));
-        }
-      }
-      return {
-        count: winningLines.length,
-        winningCells
-      };
-    }
-
-    // Toggle square mark
-    function toggleCell(cardKey, index) {
-      if (index === FREE_INDEX) return; // Free space stays marked
-
-      const card = state.cards[cardKey];
-      const prevBingoCount = getBingoInfo(card.marked).count;
-
-      const pos = card.marked.indexOf(index);
-      if (pos >= 0) {
-        card.marked.splice(pos, 1);
-      } else {
-        card.marked.push(index);
-      }
-
-      const newBingoCount = getBingoInfo(card.marked).count;
-      saveState();
-      render();
-
-      if (newBingoCount > prevBingoCount) {
-        showBingoBanner(card.name, newBingoCount);
-        launchConfetti();
-      }
-    }
-
-    // Rename player inline
-    function updatePlayerName(cardKey, newName) {
-      const trimmed = newName.trim();
-      state.cards[cardKey].name = trimmed || (cardKey === "card1" ? "Player 1" : "Player 2");
-      saveState();
-      updateViewToggleLabels();
-    }
-
-    // Switch view mode
-    function setView(viewMode) {
-      state.view = viewMode;
-      saveState();
-      render();
-    }
-
-    // Update top toggle buttons active styling
-    function updateViewToggleLabels() {
-      const btns = {
-        card1: document.getElementById("view-card1"),
-        card2: document.getElementById("view-card2"),
-        both: document.getElementById("view-both")
-      };
-
-      btns.card1.textContent = state.cards.card1.name || "Card 1";
-      btns.card2.textContent = state.cards.card2.name || "Card 2";
-
-      Object.entries(btns).forEach(([key, el]) => {
-        if (state.view === key) {
-          el.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-cranberry-600 text-cream-50 shadow";
-        } else {
-          el.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap text-cream-200/80 hover:text-cream-50 hover:bg-pine-800/70";
-        }
+    function patchMarkRemote(squareKey, checked) {
+      return enqueueWrite(async () => {
+        const r1 = await fetch(roomUrl("/marks"), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [squareKey]: Boolean(checked) })
+        });
+        if (!r1.ok) throw new Error(`PATCH ${r1.status}`);
+        await fetch(roomUrl(), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ updatedAt: Date.now(), updatedBy: CLIENT_ID })
+        });
       });
     }
 
-    // Escape HTML to prevent injection when rendering player names
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // Render single card HTML
-    function buildCardHTML(cardKey, defaultLabel) {
-      const card = state.cards[cardKey];
-      const markedSet = new Set(card.marked);
-      const bingoInfo = getBingoInfo(card.marked);
-      const markedCount = markedSet.size;
-      const pct = Math.round((markedCount / 25) * 100);
-
-      let cellsHTML = "";
-      card.board.forEach((text, idx) => {
-        const isFree = idx === FREE_INDEX;
-        const isMarked = markedSet.has(idx);
-        const isWinning = bingoInfo.winningCells.has(idx);
-
-        if (isFree) {
-          cellsHTML += `
-            <div class="bingo-cell relative aspect-square rounded-lg sm:rounded-xl border-2 border-gold-500 bg-gradient-to-br from-gold-300/45 via-cream-50 to-gold-400/35 flex flex-col items-center justify-center p-1 text-center shadow-inner ${isWinning ? "winning-cell" : ""}">
-              <svg class="w-6 h-6 sm:w-8 sm:h-8 text-pine-800 drop-shadow-sm mb-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2l2.1 4.4 4.9.6-3.6 3.4.9 4.8L12 12.8 7.7 15.2l.9-4.8L5 7l4.9-.6L12 2z"/>
-                <path d="M12 10l-4.5 6.5h2.3L7 20.5h4v2h2v-2h4l-2.8-4h2.3L12 10z" fill="#1b4332"/>
-              </svg>
-              <span class="text-[9px] sm:text-[11px] font-extrabold uppercase tracking-wider text-pine-900 leading-tight">
-                Free<br/>Space
-              </span>
-            </div>
-          `;
-        } else {
-          cellsHTML += `
-            <button
-              type="button"
-              onclick="toggleCell('${cardKey}', ${idx})"
-              aria-pressed="${isMarked}"
-              class="bingo-cell relative aspect-square rounded-lg sm:rounded-xl border ${isMarked ? "marked" : "border-cream-300 bg-cream-50 hover:bg-cream-200/70 hover:border-gold-500/70"} ${isWinning ? "winning-cell" : ""} flex items-center justify-center p-1 sm:p-1.5 text-center shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500"
-            >
-              ${isMarked ? '<span class="daub-stamp"></span>' : ""}
-              ${isMarked ? `
-                <span class="absolute top-1 right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-cranberry-600 text-white flex items-center justify-center shadow">
-                  <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                </span>
-              ` : ""}
-              <span class="relative z-10 text-[10px] sm:text-[11.5px] md:text-[12.5px] font-semibold leading-tight break-words hyphens-auto ${isMarked ? "text-cranberry-700 line-through decoration-cranberry-600/70 decoration-2" : "text-pine-950"}">
-                ${escapeHtml(text)}
-              </span>
-            </button>
-          `;
-        }
+    function patchNamesRemote(names) {
+      return enqueueWrite(async () => {
+        const r1 = await fetch(roomUrl("/names"), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(names)
+        });
+        if (!r1.ok) throw new Error(`PATCH ${r1.status}`);
+        await fetch(roomUrl(), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ updatedAt: Date.now(), updatedBy: CLIENT_ID })
+        });
       });
-
-      const headerRowHTML = BINGO_LETTERS.map(letter => `
-        <div class="rounded-lg sm:rounded-xl bg-gradient-to-b from-cranberry-600 to-cranberry-700 border border-gold-400/50 py-1.5 sm:py-2 text-center font-serif text-lg sm:text-2xl font-extrabold text-cream-50 shadow-sm tracking-widest">
-          ${letter}
-        </div>
-      `).join("");
-
-      return `
-        <section class="parchment-card rounded-2xl sm:rounded-3xl p-3 sm:p-5 md:p-6 text-pine-950">
-          <!-- Card Header: Editable Player Name & Progress -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-cream-300">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-pine-900 text-gold-300 font-serif font-bold text-sm shrink-0 shadow">
-                ${cardKey === "card1" ? "1" : "2"}
-              </span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value="${escapeHtml(card.name)}"
-                    aria-label="Edit ${defaultLabel} name"
-                    onblur="updatePlayerName('${cardKey}', this.value)"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="font-serif text-lg sm:text-2xl font-bold text-pine-900 bg-transparent border-b border-transparent hover:border-gold-500/70 focus:border-cranberry-600 focus:outline-none px-1 -ml-1 rounded-sm w-36 sm:w-48 truncate transition-colors"
-                    title="Click to rename player"
-                  />
-                  <svg class="w-3.5 h-3.5 text-pine-700/50 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H9v-2a2 2 0 01.586-1.414z"/>
-                  </svg>
-                </div>
-                <p class="text-[11px] font-medium text-pine-700/75">
-                  ${bingoInfo.count > 0 ? `<span class="text-cranberry-700 font-bold">★ ${bingoInfo.count} BINGO${bingoInfo.count > 1 ? "s" : ""}!</span>` : "Click name to rename"}
-                </p>
-              </div>
-            </div>
-
-            <!-- Score / Progress Counter -->
-            <div class="text-right shrink-0">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine-900 text-cream-50 text-xs font-bold shadow-sm">
-                <span class="text-gold-300">${markedCount}</span>
-                <span class="text-cream-200/70">/ 25</span>
-              </div>
-              <div class="w-20 h-1.5 bg-cream-300 rounded-full overflow-hidden mt-1.5 ml-auto">
-                <div class="h-full bg-gradient-to-r from-cranberry-600 to-gold-500 transition-all duration-300" style="width:${pct}%"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Classic B-I-N-G-O Header Row -->
-          <div class="grid grid-cols-5 gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-            ${headerRowHTML}
-          </div>
-
-          <!-- 5x5 Bingo Grid -->
-          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
-            ${cellsHTML}
-          </div>
-        </section>
-      `;
     }
 
-    // Main render
-    function render() {
-      updateViewToggleLabels();
-      const grid = document.getElementById("cards-grid");
-
-      if (state.view === "both") {
-        grid.className = "grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start";
-        grid.innerHTML = buildCardHTML("card1", "Card 1") + buildCardHTML("card2", "Card 2");
-      } else if (state.view === "card1") {
-        grid.className = "grid grid-cols-1 max-w-xl mx-auto gap-6 items-start";
-        grid.innerHTML = buildCardHTML("card1", "Card 1");
-      } else {
-        grid.className = "grid grid-cols-1 max-w-xl mx-auto gap-6 items-start";
-        grid.innerHTML = buildCardHTML("card2", "Card 2");
-      }
-
-      const snowLabel = document.getElementById("snow-label");
-      snowLabel.textContent = state.snowEnabled ? "Snow: On" : "Snow: Off";
-      document.getElementById("snow-canvas").style.opacity = state.snowEnabled ? "1" : "0";
+    function putRoomRemote(nextState) {
+      return enqueueWrite(async () => {
+        const res = await fetch(roomUrl(), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...nextState, updatedAt: Date.now(), updatedBy: CLIENT_ID })
+        });
+        if (!res.ok) throw new Error(`PUT ${res.status}`);
+      });
     }
 
-    // Bingo banner controls
-    function showBingoBanner(playerName, bingoCount) {
-      const banner = document.getElementById("bingo-banner");
-      const text = document.getElementById("bingo-banner-text");
-      text.textContent = `${playerName} just got ${bingoCount > 1 ? `BINGO #${bingoCount}` : "a Christmas BINGO"}! Cheers!`;
-      banner.classList.remove("hidden");
-    }
-
-    function dismissBanner() {
-      document.getElementById("bingo-banner").classList.add("hidden");
-    }
-
-    // Custom Confirmation Modal
-    function openModal(action) {
-      pendingModalAction = action;
-      const modal = document.getElementById("confirm-modal");
-      const title = document.getElementById("modal-title");
-      const message = document.getElementById("modal-message");
-      const btn = document.getElementById("modal-confirm-btn");
-
-      if (action === "reset") {
-        title.textContent = "Reset All Marks?";
-        message.textContent = "This will clear all daubed squares on both cards while keeping your current card layouts intact.";
-        btn.textContent = "Reset Marks";
-      } else {
-        title.textContent = "Shuffle Both Cards?";
-        message.textContent = "This will generate brand new random layouts for both Card 1 and Card 2 and clear your current weekend progress.";
-        btn.textContent = "Yes, Shuffle";
-      }
-
-      btn.onclick = executeModalAction;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeModal() {
-      const modal = document.getElementById("confirm-modal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      pendingModalAction = null;
-    }
-
-    function executeModalAction() {
-      if (pendingModalAction === "reset") {
-        state.cards.card1.marked = [FREE_INDEX];
-        state.cards.card2.marked = [FREE_INDEX];
-        dismissBanner();
-      } else if (pendingModalAction === "shuffle") {
-        const [b1, b2] = createTwoDistinctBoards();
-        state.cards.card1.board = b1;
-        state.cards.card1.marked = [FREE_INDEX];
-        state.cards.card2.board = b2;
-        state.cards.card2.marked = [FREE_INDEX];
-        dismissBanner();
-      }
-      saveState();
-      render();
-      closeModal();
-    }
-
-    // Toggle Snow
-    function toggleSnow() {
-      state.snowEnabled = !state.snowEnabled;
-      saveState();
-      render();
-    }
-
-    // Subtle Falling Snow Canvas
-    const snowCanvas = document.getElementById("snow-canvas");
-    const snowCtx = snowCanvas.getContext("2d");
-    let snowflakes = [];
-
-    function resizeSnow() {
-      snowCanvas.width = window.innerWidth;
-      snowCanvas.height = window.innerHeight;
-      const count = Math.min(55, Math.floor(window.innerWidth / 22));
-      snowflakes = Array.from({ length: count }, () => ({
-        x: Math.random() * snowCanvas.width,
-        y: Math.random() * snowCanvas.height,
-        r: Math.random() * 2.2 + 0.8,
-        speedY: Math.random() * 0.55 + 0.25,
-        speedX: Math.random() * 0.35 - 0.175,
-        alpha: Math.random() * 0.55 + 0.2
-      }));
-    }
-
-    function animateSnow() {
-      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      if (state.snowEnabled) {
-        for (const f of snowflakes) {
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
-          snowCtx.fill();
-
-          f.y += f.speedY;
-          f.x += f.speedX;
-          if (f.y > snowCanvas.height + 5) {
-            f.y = -5;
-            f.x = Math.random() * snowCanvas.width;
-          }
-          if (f.x > snowCanvas.width + 5) f.x = -5;
-          if (f.x < -5) f.x = snowCanvas.width + 5;
+    function getWinningIndices(cardKey) {
+      const winSet = new Set();
+      const lines = [];
+      for (const line of WIN_LINES) {
+        if (line.every((idx) => idx === 12 || Boolean(state.marks?.[`${cardKey}-${idx}`]))) {
+          lines.push(line);
+          line.forEach((idx) => winSet.add(idx));
         }
       }
-      requestAnimationFrame(animateSnow);
-    }
-
-    // Celebratory Confetti Canvas
-    const confettiCanvas = document.getElementById("confetti-canvas");
-    const confettiCtx = confettiCanvas.getContext("2d");
-    let confettiPieces = [];
-    let confettiActive = false;
-
-    function resizeConfetti() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
+      return { winSet, lines };
     }
 
     function launchConfetti() {
-      resizeConfetti();
-      const colors = ["#c03246", "#e0b85a", "#f0d68a", "#1f5040", "#fdfbf7", "#a62639"];
-      for (let i = 0; i < 120; i++) {
-        confettiPieces.push({
-          x: Math.random() * confettiCanvas.width,
-          y: -15 - Math.random() * 140,
-          w: Math.random() * 9 + 5,
-          h: Math.random() * 6 + 3,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vy: Math.random() * 3.2 + 2.2,
-          vx: (Math.random() - 0.5) * 3.2,
-          rot: Math.random() * 360,
-          vrot: (Math.random() - 0.5) * 8,
-          opacity: 1
-        });
-      }
-      if (!confettiActive) {
-        confettiActive = true;
-        animateConfetti();
+      const wrap = document.getElementById("confetti");
+      const colors = ["#d4a038", "#b8292f", "#2f855a", "#fffaf2", "#f6ad55"];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "piece";
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        wrap.appendChild(piece);
+        setTimeout(() => piece.remove(), 3000);
       }
     }
 
-    function animateConfetti() {
-      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30 && p.opacity > 0.02);
+    function render() {
+      const boards = document.getElementById("boards");
+      const keys = viewMode === "both" ? ["c1", "c2"] : [viewMode];
+      boards.className = keys.length === 1 ? "boards single" : "boards";
+      boards.innerHTML = "";
 
-      for (const p of confettiPieces) {
-        p.y += p.vy;
-        p.x += p.vx;
-        p.rot += p.vrot;
-        if (p.y > confettiCanvas.height * 0.78) {
-          p.opacity -= 0.015;
+      const bingoWinners = [];
+
+      for (const key of keys) {
+        const items = state.cards?.[key] || [];
+        const { winSet, lines } = getWinningIndices(key);
+        if (lines.length) bingoWinners.push(`${state.names?.[key] || key} (${lines.length})`);
+
+        let markedCount = 0;
+        for (let i = 0; i < 25; i++) {
+          if (i === 12 || state.marks?.[`${key}-${i}`]) markedCount++;
         }
-        confettiCtx.save();
-        confettiCtx.globalAlpha = p.opacity;
-        confettiCtx.translate(p.x, p.y);
-        confettiCtx.rotate((p.rot * Math.PI) / 180);
-        confettiCtx.fillStyle = p.color;
-        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        confettiCtx.restore();
+
+        const card = document.createElement("section");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+
+        const nameBtn = document.createElement("button");
+        nameBtn.className = "player-btn";
+        nameBtn.textContent = `✏️ ${state.names?.[key] || key}`;
+        nameBtn.title = "Click to rename";
+        nameBtn.onclick = async () => {
+          const updated = prompt("Rename this card/player:", state.names?.[key] || "");
+          if (!updated || !updated.trim()) return;
+          state.names = { ...(state.names || {}), [key]: updated.trim() };
+          render();
+          await patchNamesRemote(state.names);
+        };
+
+        const score = document.createElement("div");
+        score.className = "score";
+        score.textContent = `${markedCount}/25 · ${lines.length} BINGO`;
+
+        head.append(nameBtn, score);
+
+        const word = document.createElement("div");
+        word.className = "bingo-word";
+        "BINGO".split("").forEach((ch) => {
+          const d = document.createElement("div");
+          d.textContent = ch;
+          word.appendChild(d);
+        });
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (let i = 0; i < 25; i++) {
+          const squareKey = `${key}-${i}`;
+          const isFree = i === 12;
+          const isMarked = isFree || Boolean(state.marks?.[squareKey]);
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = [
+            "cell",
+            isFree ? "free" : "",
+            isMarked ? "marked" : "",
+            winSet.has(i) ? "win" : ""
+          ].filter(Boolean).join(" ");
+          cell.textContent = items[i] || "";
+
+          if (!isFree) {
+            cell.onclick = async () => {
+              const nextVal = !Boolean(state.marks?.[squareKey]);
+              state.marks = { ...(state.marks || {}), [squareKey]: nextVal };
+              render();
+              await patchMarkRemote(squareKey, nextVal);
+            };
+          }
+          grid.appendChild(cell);
+        }
+
+        card.append(head, word, grid);
+        boards.appendChild(card);
       }
 
-      if (confettiPieces.length > 0) {
-        requestAnimationFrame(animateConfetti);
+      const banner = document.getElementById("bingoBanner");
+      if (bingoWinners.length) {
+        banner.textContent = `🎉 BINGO! ${bingoWinners.join(" • ")}`;
+        banner.classList.add("show");
+        if (bingoWinners.length > lastBingoCount) launchConfetti();
       } else {
-        confettiActive = false;
-        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        banner.classList.remove("show");
       }
+      lastBingoCount = bingoWinners.length;
     }
 
-    // Boot app
-    window.addEventListener("resize", () => {
-      resizeSnow();
-      resizeConfetti();
+    function startSyncLoop() {
+      if (stopSync) stopSync();
+      let lastTs = -1;
+      let busy = false;
+
+      async function tick() {
+        if (busy || document.hidden || inFlightWrite) return;
+        busy = true;
+        try {
+          const remote = await loadRemoteState();
+          if (!remote || !remote.cards?.c1 || !remote.cards?.c2) {
+            const seed = createFreshRoomState();
+            state = seed;
+            lastTs = seed.updatedAt;
+            render();
+            await putRoomRemote(seed);
+            return;
+          }
+          const ts = remote.updatedAt || 0;
+          if (ts !== lastTs) {
+            lastTs = ts;
+            state = {
+              cards: remote.cards,
+              names: remote.names || state.names,
+              marks: { ...(remote.marks || {}), "c1-12": true, "c2-12": true },
+              updatedAt: ts,
+              updatedBy: remote.updatedBy || ""
+            };
+            render();
+            setSyncStatus("ok", `Synced · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+          }
+        } catch (err) {
+          setSyncStatus("err", "Sync error");
+          showToast(`Sync error (${err.message}). Verify your Firebase Realtime Database rules allow read/write.`);
+        } finally {
+          busy = false;
+        }
+      }
+
+      const onVis = () => { if (!document.hidden) tick(); };
+      document.addEventListener("visibilitychange", onVis);
+      tick();
+      const id = window.setInterval(tick, POLL_MS);
+
+      stopSync = () => {
+        window.clearInterval(id);
+        document.removeEventListener("visibilitychange", onVis);
+      };
+    }
+
+    // Controls
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.onclick = () => {
+        viewMode = btn.dataset.view;
+        document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      };
     });
 
-    window.onload = function () {
-      resizeSnow();
-      resizeConfetti();
-      animateSnow();
-      render();
+    document.getElementById("joinRoomBtn").onclick = () => {
+      const nextRoom = document.getElementById("roomInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, "") || "xmas-2026";
+      roomId = nextRoom;
+      document.getElementById("roomInput").value = roomId;
+      const url = new URL(location.href);
+      url.searchParams.set("room", roomId);
+      history.replaceState({}, "", url);
+      lastBingoCount = 0;
+      setSyncStatus("sync", "Switching room…");
+      startSyncLoop();
     };
+
+    document.getElementById("shuffleBtn").onclick = async () => {
+      if (!confirm("Shuffle BOTH cards and clear current marks for everyone in this room?")) return;
+      state = createFreshRoomState();
+      lastBingoCount = 0;
+      render();
+      await putRoomRemote(state);
+    };
+
+    document.getElementById("resetMarksBtn").onclick = async () => {
+      if (!confirm("Clear all daubed marks for everyone in this room?")) return;
+      state.marks = { "c1-12": true, "c2-12": true };
+      lastBingoCount = 0;
+      render();
+      await putRoomRemote(state);
+    };
+
+    const snowWrap = document.getElementById("snow");
+    for (let i = 0; i < 24; i++) {
+      const flake = document.createElement("div");
+      flake.className = "flake";
+      flake.textContent = "❄";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.animationDuration = `${7 + Math.random() * 8}s`;
+      flake.style.animationDelay = `${Math.random() * -12}s`;
+      flake.style.opacity = String(0.35 + Math.random() * 0.55);
+      snowWrap.appendChild(flake);
+    }
+
+    document.getElementById("snowBtn").onclick = (e) => {
+      snowOn = !snowOn;
+      snowWrap.style.display = snowOn ? "block" : "none";
+      e.target.textContent = `Snow: ${snowOn ? "On" : "Off"}`;
+    };
+
+    render();
+    startSyncLoop();
   </script>
 </body>
 </html>
